@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+test-results/
+playwright-report/
+РАБОТА.md
+.env*
+.DS_Store
+.vscode/
+__pycache__/
+*.pyc
+temp/
