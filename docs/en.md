@@ -5,7 +5,7 @@
 <a href="https://escapist001.github.io/ridgecut/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="preview/cover.jpg">
-    <img src="preview/cover.webp" alt="Ridgecut traces a line up a relief model of the Matterhorn in sync with its elevation profile" width="100%">
+    <img src="preview/cover.webp" alt="Ridgecut compares the Matterhorn and Grand Canyon elevation profiles at the same percentage of each route" width="100%">
   </picture>
 </a>
 

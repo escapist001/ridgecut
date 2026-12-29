@@ -5,7 +5,7 @@
 <a href="https://escapist001.github.io/ridgecut/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/preview/cover.jpg">
-    <img src="docs/preview/cover.webp" alt="Маршрут на склоне Маттерхорна и связанный с ним профиль высот в Ridgecut" width="100%">
+    <img src="docs/preview/cover.webp" alt="В Ridgecut две метки показывают высоту у Маттерхорна и в Гранд-Каньоне на одной и той же доле маршрута" width="100%">
   </picture>
 </a>
 
