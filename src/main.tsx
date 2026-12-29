@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, lazy, Suspense, type ReactNode } 
 import { createRoot } from 'react-dom/client'
 import {
   Upload,
+  ChartSpline,
   ArrowUpRight,
   ChevronDown,
   Check,
@@ -35,7 +36,7 @@ import {
   accent,
 } from './model.ts'
 import { boundsFor, fetchTerrain } from './terrain.ts'
-import ParseWorker from './parse.worker.ts?worker'
+import ParseWorker from './parse.worker.ts?worker&inline'
 import { Relief } from './relief.ts'
 import { Stage, type L } from './Stage.tsx'
 import { Notes } from './Notes.tsx'
@@ -43,13 +44,18 @@ import { within, type Note } from './notes.ts'
 import { Graph, Profile } from './Profile.tsx'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/jetbrains-mono'
+import { encodeProject, decodeProject } from './project.ts'
+import { Files } from './Files.tsx'
+import { routeFile, saveLocal } from './gpxOut.ts'
 import './ui.css'
+const Compare = lazy(() => import('./Compare.tsx'))
 const Exporter = lazy(() => import('./Export.tsx'))
 const repo = 'https://github.com/escapist001/ridgecut'
 const styles: Style[] = ['natural', 'atlas', 'ink']
 const relief = new Relief()
 const colors = [accent, '#1479ec', '#9e39c4', '#00846a']
-type Action = 'notes' | 'routes' | 'edit' | 'help' | 'trim' | 'style' | 'terrain' | 'export'
+type Action =
+  'files' | 'compare' | 'notes' | 'routes' | 'edit' | 'help' | 'trim' | 'style' | 'terrain' | 'export'
 type Clip = [number, number]
 function Modal({
   title,
@@ -137,6 +143,8 @@ function App() {
   const cached = useRef<{ range: Clip; field: NonNullable<Model['field']> } | null>(null)
   const heading = name || (model?.demo ? titles[model.demo][en ? 1 : 0] : (model?.track.name ?? ''))
   const labels = {
+    files: l('Проект', 'Project'),
+    compare: l('Сравнить маршруты', 'Compare routes'),
     notes: l('Отметки', 'Places'),
     routes: l('Маршруты', 'Routes'),
     style: l('Вид карты', 'Map style'),
@@ -207,12 +215,70 @@ function App() {
       }
     }
   }
+  function saveProject() {
+    if (!full) return
+    try {
+      const data = encodeProject({
+        full,
+        places,
+        name,
+        clip,
+        cam,
+        theme,
+        line,
+        high,
+        t,
+        speed,
+        cached: cached.current ?? undefined,
+      })
+      saveLocal(data, 'map.ridgecut')
+      close()
+    } catch {
+      warn(
+        l(
+          'Не удалось сохранить проект. Попробуй скачать участок GPX.',
+          'Cannot save project. Try saving a GPX section.',
+        ),
+      )
+    }
+  }
   async function importGPX(file?: File) {
     if (!file || locked) return
     close()
     pause()
     const k = ++request.current
     parser.current?.terminate()
+    if (/\.ridgecut$/i.test(file.name)) {
+      busy(true)
+      try {
+        const doc = await decodeProject(file)
+        if (k !== request.current) return
+        const current = section(doc.full, doc.clip, doc.cached)
+        reset(doc.full)
+        cached.current = doc.cached ?? null
+        show(current)
+        cut(doc.clip)
+        setPlaces(doc.places)
+        rename(doc.name)
+        seek(doc.t)
+        move(doc.cam)
+        paint(doc.theme)
+        color(doc.line)
+        elevate(doc.high)
+        rate(doc.speed)
+      } catch {
+        if (k === request.current) {
+          busy(false)
+          warn(
+            l(
+              'Не удалось открыть проект. Выбери целый файл .ridgecut до 8 МиБ.',
+              'Choose an intact .ridgecut file up to 8 MiB.',
+            ),
+          )
+        }
+      }
+      return
+    }
     if (file.size > 12 * 1024 * 1024) {
       busy(false)
       warn(l('Выбери GPX до 12 МиБ.', 'Choose a GPX file up to 12 MiB.'))
@@ -281,15 +347,20 @@ function App() {
       report(-1)
     }
   }
+  function section(
+    original: Model,
+    range: Clip,
+    area?: { range: Clip; field: NonNullable<Model['field']> } | null,
+  ) {
+    const pending = trimmed(original, ...range)
+    return !pending.field && area && area.range[0] <= range[0] && area.range[1] >= range[1]
+      ? attachField(pending, area.field)
+      : pending
+  }
   function applyTrim(range: Clip) {
     if (!full) return
     try {
-      const pending = trimmed(full, ...range)
-      const area = cached.current
-      const result =
-        !pending.field && area && area.range[0] <= range[0] && area.range[1] >= range[1]
-          ? attachField(pending, area.field)
-          : pending
+      const result = section(full, range, cached.current)
       cut(range)
       show(result)
       seek(0)
@@ -397,7 +468,7 @@ function App() {
         type="file"
         ref={input}
         hidden
-        accept=".gpx,application/gpx+xml,application/xml,text/xml"
+        accept=".ridgecut,.gpx,application/gpx+xml,application/xml,text/xml"
         onChange={(e) => {
           void importGPX(e.currentTarget.files?.[0])
           e.currentTarget.value = ''
@@ -405,14 +476,32 @@ function App() {
       />
       {!focus && (
         <header>
-          <div className="brand">
+          <button
+            className="brand"
+            disabled={!model || loading}
+            aria-haspopup="dialog"
+            aria-label={labels.files}
+            title={labels.files}
+            onClick={() => panel('files')}
+          >
             <svg viewBox="0 0 46 34" fill="currentColor" aria-hidden="true">
               <path d="M0 32 18 2l5 8-13 22zM15 32 31 6l15 26H35l-4-8-5 8z" />
               <path d="m10 32 13-22 3 5-10 17z" fill="#ff4919" />
             </svg>
-            Ridgecut
-          </div>
+            <span>Ridgecut</span>
+            <ChevronDown className="openFiles" />
+          </button>
           <div className="menu">
+            <button
+              disabled={!model || loading}
+              className="compareShortcut"
+              aria-label={labels.compare}
+              title={labels.compare}
+              onClick={() => panel('compare')}
+            >
+              <ChartSpline />
+              <span>{l('Сравнить', 'Compare')}</span>
+            </button>
             <button className="help" title={labels.help} onClick={() => panel('help')}>
               <HelpCircle />
             </button>
@@ -556,11 +645,36 @@ function App() {
       {drop && (
         <div className="drop">
           <Upload />
-          {l('Отпусти GPX здесь', 'Drop GPX here')}
+          {l('Отпусти GPX или .ridgecut здесь', 'Drop a GPX or .ridgecut file here')}
         </div>
       )}
       {modal && model && track && full && (
-        <Modal title={labels[modal]} close={close} l={l} wide={modal === 'export'} locked={locked}>
+        <Modal
+          title={labels[modal]}
+          close={close}
+          l={l}
+          wide={modal === 'export' || modal === 'compare'}
+          locked={locked}
+        >
+          {modal === 'files' && (
+            <Files
+              l={l}
+              extent={dist(track.distance, en)}
+              read={() => input.current?.click()}
+              save={saveProject}
+              share={() => {
+                saveLocal(routeFile(track), 'route.gpx')
+                close()
+              }}
+              compare={() => panel('compare')}
+              help={() => panel('help')}
+            />
+          )}
+          {modal === 'compare' && (
+            <Suspense fallback={<p>…</p>}>
+              <Compare {...{ model, heading, l, en }} />
+            </Suspense>
+          )}
           {modal === 'routes' && (
             <>
               <div className="route-list">
@@ -582,6 +696,10 @@ function App() {
                 )}
               </p>
               {upload}
+              <button className="secondary" onClick={() => panel('compare')}>
+                <ChartSpline />
+                {labels.compare}
+              </button>
               <a className="sample" href="./sample.gpx" download>
                 <ArrowDownToLine />
                 {l('Скачать пример GPX', 'Download sample GPX')}
@@ -723,6 +841,14 @@ function App() {
                     <i style={{ background: c }} />
                   </button>
                 ))}
+                <label className="customTrail">
+                  <input
+                    type="color"
+                    value={line}
+                    onChange={(e) => color(e.currentTarget.value)}
+                    aria-label={l('Свой цвет', 'Custom color')}
+                  />
+                </label>
               </div>
               <label>
                 <span>
@@ -771,6 +897,12 @@ function App() {
                 {l(
                   'Нажми на название, чтобы выбрать демо. Примеры вымышлены. График отражает пройденное расстояние. Высоты на модели усилены для наглядности.',
                   'Click the title to try a fictional demo. The profile follows distance. Relief is exaggerated for readability.',
+                )}
+              </p>
+              <p>
+                {l(
+                  'Нажми на логотип Ridgecut, чтобы сохранить проект, открыть его снова или скачать GPX выбранного участка. Перезагрузка страницы сбрасывает правки.',
+                  'Use the Ridgecut menu to save or reopen a project, or download the visible GPX section. Reloading clears your edits.',
                 )}
               </p>
               <h3>

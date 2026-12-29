@@ -13,7 +13,7 @@ import {
 } from './model.ts'
 import { at, simplify } from './track.ts'
 import type { Field } from './terrain.ts'
-import Shader from './shade.worker.ts?worker'
+import Shader from './shade.worker.ts?worker&inline'
 
 type Ctx = CanvasRenderingContext2D
 type Render = {

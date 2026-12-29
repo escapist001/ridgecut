@@ -9,6 +9,8 @@
   </picture>
 </a>
 
+[Editable Matterhorn project](https://github.com/escapist001/ridgecut/releases/download/v1.1.0/Matterhorn.ridgecut) · [Magazine cover](https://github.com/escapist001/ridgecut/releases/download/v1.1.0/Magazine.png)
+
 Turn a hike recorded on a watch into a relief map, a print or a short film. Drag along the elevation profile to find a pass, a campsite or a viewpoint. Add up to three labels. Each one appears as the line reaches it.
 
 Try [Matterhorn](https://escapist001.github.io/ridgecut/), [Mount Fuji at night](https://escapist001.github.io/ridgecut/?scene=fuji&look=ink) or [Grand Canyon in atlas view](https://escapist001.github.io/ridgecut/?scene=canyon&look=atlas). The terrain comes from [real elevation data](../CREDITS.md). The routes are fictional and unsuitable for navigation.
@@ -21,6 +23,16 @@ Try [Matterhorn](https://escapist001.github.io/ridgecut/), [Mount Fuji at night]
 4. Save a PNG with a 2160 px short edge or a 6, 12 or 18 second video with a 1080 px short edge. Choose from 4:5, 1:1, 9:16 and 16:9. Playback follows distance, so it skips pauses and pace changes.
 
 Your GPX and edits stay in this tab. Export before closing it. Only a built-in scene and palette can be shared through the URL. If you request terrain, Amazon S3 receives your IP address and up to 16 tile addresses that reveal the approximate area. The terrain request covers a maximum of 250 km per side outside polar regions.
+
+## Continue editing or share a section
+
+The **Ridgecut** logo opens the project menu. A **.ridgecut** file stores the relief, camera, colours, labels and **the entire original route, including trimmed portions**. Keep it private. Drop it back into the editor to resume. Choose the export layout and byline again when ready to publish.
+
+**Download trimmed GPX** creates a fresh file with just the visible coordinates and elevations. It omits names, labels, timestamps and sensor metadata.
+
+**Compare routes** overlays a second GPX or example on the first profile. Choose kilometres to compare the same distance from each start or percentages to align the endpoints. Only the visible section of the first track is compared.
+
+Choose Atlas, Magazine or Gallery in Export and add an optional byline.
 
 ## Inside the editor
 

@@ -246,3 +246,73 @@ test('ссылка открывает вид каньона, импорт очи
   await expect(page.locator('h1')).toHaveText('Fuji · Demo')
   await expect(page).toHaveURL(new URL('.', baseURL!).href)
 })
+
+test('проект можно открыть после перезагрузки и сохранить сокращённый GPX отдельно', async ({
+  page,
+  baseURL,
+}) => {
+  await openStudio(page, baseURL)
+  const dialog = page.getByRole('dialog')
+  await page.locator('input[type=file]').setInputFiles('public/sample.gpx')
+  await expect(page.locator('h1')).toHaveText('Fuji · Demo')
+  await button(page, 'Обрезать').click()
+  await dialog.getByLabel('Начало', { exact: true }).press('PageUp')
+  await button(dialog, 'Применить').click()
+  await button(page, 'Отметки').click()
+  await dialog.getByRole('textbox').fill('Лагерь')
+  await button(dialog, 'Сохранить').click()
+  await expect(page.locator('.pinTick')).toHaveCount(1)
+  const length = await page.locator('.info dd').first().textContent()
+  await button(page, 'Проект').click()
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByText('Сохранить проект', { exact: false }).first().click(),
+  ])
+  expect(saved.suggestedFilename()).toBe('map.ridgecut')
+  const bytes = await readFile(await saved.path())
+  await page.reload()
+  await expect(stage(page)).toBeVisible()
+  const inp = page.locator('input[type=file]')
+  await inp.setInputFiles({ name: 'editable.ridgecut', mimeType: 'application/octet-stream', buffer: bytes })
+  await expect(page.locator('h1')).toHaveText('Fuji · Demo')
+  await expect(page.locator('.pinTick')).toHaveCount(1)
+  await expect(page.locator('.info dd').first()).toHaveText(length!)
+  await expect(button(page, 'Вернуть весь трек')).toBeVisible()
+  await button(page, 'Проект').click()
+  const [shared] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByText('Скачать участок GPX', { exact: false }).first().click(),
+  ])
+  const xml = await readFile(await shared.path(), 'utf8')
+  expect(xml).not.toMatch(/Fuji|Лагерь|<name>|<time>/)
+  await inp.setInputFiles({
+    name: 'broken.ridgecut',
+    mimeType: 'application/octet-stream',
+    buffer: bytes.subarray(0, 12),
+  })
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.locator('h1')).toHaveText('Fuji · Demo')
+  await inp.setInputFiles({ name: 'short.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(xml) })
+  await expect(button(page, 'Вернуть весь трек')).toBeHidden()
+  await expect(page.locator('.pinTick')).toHaveCount(0)
+  await expect(page.locator('.info dd').first()).toHaveText(length!)
+})
+test('два профиля на телефоне, можно загрузить второй трек', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openStudio(page, baseURL)
+  await button(page, 'Проект').click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Сравнить маршруты', { exact: false }).first().click()
+  const pos = dialog.getByLabel('Позиция сравнения', { exact: true })
+  await expect(pos).toBeVisible()
+  await pos.press('End')
+  await expect(pos).toHaveValue('1000')
+  await button(dialog, 'км').click()
+  await dialog.locator('input[type=file]').setInputFiles('public/sample.gpx')
+  await expect(dialog.getByLabel('Второй маршрут', { exact: true })).toHaveValue('gpx')
+  await expect(dialog.getByRole('table')).toBeVisible()
+  await fitsWindow(page)
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('h1')).toHaveText('Маттерхорн')
+})

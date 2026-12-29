@@ -850,7 +850,7 @@ progress {
     width: 16px;
   }
   main {
-    min-height: 610px;
+    min-height: min(610px, max(548px, 100dvh - var(--header)));
   }
   .info {
     top: 21px;
@@ -1299,5 +1299,120 @@ dialog.wide {
   }
   .player {
     padding-block: 10px;
+  }
+}
+
+.brand .openFiles {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+.brand:hover {
+  background: transparent;
+  color: var(--gray);
+}
+.compareShortcut {
+  padding-inline: 10px;
+  gap: 7px;
+}
+.fileActions {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.fileActions button {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+  min-height: 54px;
+  padding: 12px 8px;
+  line-height: 1.35;
+}
+.fileActions button span {
+  flex: 1;
+}
+.fileActions button small {
+  display: block;
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 510;
+  margin-top: 3px;
+  line-height: 1.46;
+}
+.fileActions button svg:first-child {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
+.fileActions button svg:last-child {
+  width: 16px;
+  color: var(--gray);
+}
+.inside .customTrail {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.customTrail input {
+  display: block;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.customTrail input::-webkit-color-swatch {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+.customTrail input::-moz-color-swatch {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.customTrail::after {
+  content: '+';
+  position: absolute;
+  pointer-events: none;
+  color: white;
+  text-shadow: 0 0 3px #162629;
+  font-size: 21px;
+}
+@media (max-width: 930px) {
+  .compareShortcut {
+    padding: 0;
+  }
+  .compareShortcut span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .compareShortcut {
+    display: none;
+  }
+  .brand .openFiles {
+    width: 13px;
+  }
+  .brand {
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 18px;
+  }
+  .brand > svg:first-child {
+    width: 26px;
+  }
+  .menu {
+    gap: 2px;
+  }
+  .colors {
+    gap: 4px;
   }
 }
