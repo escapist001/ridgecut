@@ -15,6 +15,16 @@ Turn a hike recorded on a watch into a relief map, a print or a short film. Drag
 
 Try [Matterhorn](https://escapist001.github.io/ridgecut/), [Mount Fuji at night](https://escapist001.github.io/ridgecut/?scene=fuji&look=ink) or [Grand Canyon in atlas view](https://escapist001.github.io/ridgecut/?scene=canyon&look=atlas). The terrain comes from [real elevation data](../CREDITS.md). The routes are fictional and unsuitable for navigation.
 
+## Where is the steepest kilometre?
+
+[![Exported cards showing climbs on the Matterhorn and Mount Fuji and a descent in the Grand Canyon](splits-en.jpg)](https://escapist001.github.io/ridgecut/?scene=fuji&view=splits)
+
+[Try the Mount Fuji example](https://escapist001.github.io/ridgecut/?scene=fuji&view=splits). Its steepest kilometre starts at 13.05 km and ends 375 metres higher.
+
+Open **Splits**, choose a distance and drag across the elevation profile. The map highlights the selected section. Use **Locate** to return to its midpoint in the editor.
+
+Save a PNG of the visible route, export just the selected section as GPX, or download a CSV of all fixed splits without coordinates.
+
 ## Bring a recording
 
 1. Drop a GPX track or route into the editor, or [download the sample](https://escapist001.github.io/ridgecut/sample.gpx). The limits are 12 MiB and 100,000 points.
@@ -36,6 +46,6 @@ Choose Atlas, Magazine or Gallery in Export and add an optional byline.
 
 ## Inside the editor
 
-[Track processing](../src/track.ts) preserves recording gaps and handles the antimeridian. Three.js draws a [height mesh](../src/relief.ts) shaded in a [Web Worker](../src/shade.worker.ts). The [video encoder](../src/video.ts) uses WebCodecs and Mediabunny with a MediaRecorder fallback. The output format, MP4 or WebM, depends on your browser.
+[Track processing](../src/track.ts) preserves recording gaps and handles the antimeridian. The [climb search](../src/splits.ts) slides a fixed distance along each continuous run of elevation readings in linear time. It can find a climb between kilometre markers. Three.js draws a [height mesh](../src/relief.ts) shaded in a [Web Worker](../src/shade.worker.ts). The [video encoder](../src/video.ts) uses WebCodecs and Mediabunny with a MediaRecorder fallback. The output format, MP4 or WebM, depends on your browser.
 
 Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`. For verification, run `npm test`, `npm run build` and `npm run test:e2e` in order. The local browser suite uses Chrome. GitHub Actions runs Chromium before deploying to Pages.

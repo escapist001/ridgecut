@@ -7,9 +7,11 @@ export function routeFile(track: Track) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<gpx version="1.1" creator="Ridgecut" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>',
   ]
+  // На коротком остатке километра обычное округление может слить две точки.
+  const digits = track.distance < 1 ? 13 : 8
   for (const point of track.points) {
     if (point.breakBefore) values.push('</trkseg><trkseg>')
-    const row = '<trkpt lat="' + point.lat.toFixed(8) + '" lon="' + point.lon.toFixed(8) + '"'
+    const row = '<trkpt lat="' + point.lat.toFixed(digits) + '" lon="' + point.lon.toFixed(digits) + '"'
     values.push(
       point.missingEle || !track.hasElevation
         ? row + '/>'

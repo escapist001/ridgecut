@@ -48,6 +48,7 @@ import { encodeProject, decodeProject } from './project.ts'
 import { Files } from './Files.tsx'
 import { routeFile, saveLocal } from './gpxOut.ts'
 import './ui.css'
+const Analysis = lazy(() => import('./Analysis.tsx'))
 const Compare = lazy(() => import('./Compare.tsx'))
 const Exporter = lazy(() => import('./Export.tsx'))
 const repo = 'https://github.com/escapist001/ridgecut'
@@ -55,13 +56,24 @@ const styles: Style[] = ['natural', 'atlas', 'ink']
 const relief = new Relief()
 const colors = [accent, '#1479ec', '#9e39c4', '#00846a']
 type Action =
-  'files' | 'compare' | 'notes' | 'routes' | 'edit' | 'help' | 'trim' | 'style' | 'terrain' | 'export'
+  | 'files'
+  | 'analysis'
+  | 'compare'
+  | 'notes'
+  | 'routes'
+  | 'edit'
+  | 'help'
+  | 'trim'
+  | 'style'
+  | 'terrain'
+  | 'export'
 type Clip = [number, number]
 function Modal({
   title,
   close,
   children,
   l,
+  analysis = false,
   wide = false,
   locked = false,
 }: {
@@ -69,6 +81,7 @@ function Modal({
   close: () => void
   children: ReactNode
   l: L
+  analysis?: boolean
   wide?: boolean
   locked?: boolean
 }) {
@@ -86,7 +99,7 @@ function Modal({
     <dialog
       ref={ref}
       aria-labelledby="modal-title"
-      className={wide ? 'wide' : ''}
+      className={analysis ? 'analysisPanel' : wide ? 'wide' : ''}
       onCancel={(e) => {
         e.preventDefault()
         if (!locked) close()
@@ -124,6 +137,8 @@ function App() {
   })
   const [line, color] = useState(accent)
   const [high, elevate] = useState(1)
+  const [requestedSplits] = useState(() => new URLSearchParams(location.search).get('view') === 'splits')
+  const initialAnalysis = useRef(requestedSplits)
   const [modal, open] = useState<Action>()
   const [clip, cut] = useState<Clip>([0, 1])
   const [places, setPlaces] = useState<Note[]>([])
@@ -140,10 +155,14 @@ function App() {
   const request = useRef(0)
   const controller = useRef<AbortController | null>(null)
   const parser = useRef<Worker | null>(null)
-  const cached = useRef<{ range: Clip; field: NonNullable<Model['field']> } | null>(null)
+  const cached = useRef<{
+    range: Clip
+    field: NonNullable<Model['field']>
+  } | null>(null)
   const heading = name || (model?.demo ? titles[model.demo][en ? 1 : 0] : (model?.track.name ?? ''))
   const labels = {
     files: l('Проект', 'Project'),
+    analysis: l('Разбор маршрута', 'Route breakdown'),
     compare: l('Сравнить маршруты', 'Compare routes'),
     notes: l('Отметки', 'Places'),
     routes: l('Маршруты', 'Routes'),
@@ -154,7 +173,11 @@ function App() {
     terrain: l('Загрузить рельеф', 'Load terrain'),
     export: l('Экспорт', 'Export'),
   }
-  const themeName = { natural: l('Рельеф', 'Terrain'), atlas: l('Атлас', 'Atlas'), ink: l('Ночь', 'Night') }
+  const themeName = {
+    natural: l('Рельеф', 'Terrain'),
+    atlas: l('Атлас', 'Atlas'),
+    ink: l('Ночь', 'Night'),
+  }
   function pause() {
     play(false)
   }
@@ -382,14 +405,21 @@ function App() {
   }, [])
   useEffect(() => {
     if (!model) return
+    if (initialAnalysis.current && (modal || !model.demo)) initialAnalysis.current = false
+    if (initialAnalysis.current && ready && !loading) {
+      initialAnalysis.current = false
+      panel('analysis')
+      return
+    }
     // В ссылку попадают только готовые демонстрации и палитра.
     // Для своего GPX возвращаем чистый адрес студии.
     const params = new URLSearchParams()
     if (model.demo && model.demo !== 'alps') params.set('scene', model.demo)
     if (model.demo && theme !== 'natural') params.set('look', theme)
+    if (model.demo && (modal === 'analysis' || initialAnalysis.current)) params.set('view', 'splits')
     const next = location.pathname + (params.size ? '?' + params : '')
     if (next !== location.pathname + location.search) history.replaceState(null, '', next)
-  }, [model, theme])
+  }, [model, theme, modal, ready, loading])
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'ru'
   }, [en])
@@ -522,7 +552,21 @@ function App() {
           {model && track ? (
             <>
               <Stage
-                {...{ notes, model, theme, cam, move, t, l, en, ready, setReady, line, high, focus }}
+                {...{
+                  notes,
+                  model,
+                  theme,
+                  cam,
+                  move,
+                  t,
+                  l,
+                  en,
+                  ready,
+                  setReady,
+                  line,
+                  high,
+                  focus,
+                }}
                 view={relief}
                 toggleFocus={() => focusMode(!focus)}
                 onError={() =>
@@ -588,6 +632,26 @@ function App() {
                         )
                       })}
                     </dl>
+                    <button
+                      className="inspectTrail"
+                      aria-haspopup="dialog"
+                      aria-label={labels.analysis}
+                      disabled={!ready || loading}
+                      onClick={() => panel('analysis')}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.7"
+                        strokeLinecap="round"
+                      >
+                        <path d="M2 14v3m5-9v9m5-14v14m5-6v6m5-10v10" />
+                      </svg>
+                      <span>{l('Отрезки', 'Splits')}</span>
+                      <ArrowUpRight />
+                    </button>
                     {!model.field && (
                       <button className="field secondary" onClick={() => panel('terrain')}>
                         <Mountain />
@@ -651,6 +715,7 @@ function App() {
       {modal && model && track && full && (
         <Modal
           title={labels[modal]}
+          analysis={modal === 'analysis'}
           close={close}
           l={l}
           wide={modal === 'export' || modal === 'compare'}
@@ -669,6 +734,19 @@ function App() {
               compare={() => panel('compare')}
               help={() => panel('help')}
             />
+          )}
+          {modal === 'analysis' && (
+            <Suspense fallback={<p role="status">{l('Считаю перепады…', 'Measuring elevation…')}</p>}>
+              <Analysis
+                {...{ model, heading, l, en, cam, high, theme, t }}
+                view={relief}
+                locate={(position, nextCamera) => {
+                  seek(position)
+                  move(nextCamera)
+                  close()
+                }}
+              />
+            </Suspense>
           )}
           {modal === 'compare' && (
             <Suspense fallback={<p>…</p>}>
@@ -934,7 +1012,20 @@ function App() {
           {modal === 'export' && (
             <Suspense fallback={<p>…</p>}>
               <Exporter
-                {...{ notes, model, heading, cam, high, line, en, l, theme, t, locked, lock }}
+                {...{
+                  notes,
+                  model,
+                  heading,
+                  cam,
+                  high,
+                  line,
+                  en,
+                  l,
+                  theme,
+                  t,
+                  locked,
+                  lock,
+                }}
                 view={relief}
               />
             </Suspense>

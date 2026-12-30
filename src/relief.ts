@@ -11,12 +11,13 @@ import {
   accent,
   meters,
 } from './model.ts'
-import { at, simplify } from './track.ts'
+import { at, simplify, type Track } from './track.ts'
 import type { Field } from './terrain.ts'
 import Shader from './shade.worker.ts?worker&inline'
 
 type Ctx = CanvasRenderingContext2D
 type Render = {
+  highlight?: Track
   notes?: Note[]
   x: number
   y: number
@@ -318,20 +319,49 @@ export class Relief {
     ctx.strokeStyle = '#fffef6'
     ctx.lineWidth = weight + ratio
     ctx.stroke()
-    ctx.strokeStyle = line
+    ctx.strokeStyle = r.highlight ? '#38454c' : line
     ctx.lineWidth = weight * 0.57
     ctx.setLineDash([weight * 1.2, weight * 1.6])
     ctx.stroke()
     ctx.setLineDash([])
-    route(t)
-    ctx.strokeStyle = line
-    ctx.lineWidth = weight
-    ctx.stroke()
+    if (!r.highlight) {
+      route(t)
+      ctx.strokeStyle = line
+      ctx.lineWidth = weight
+      ctx.stroke()
+    }
     const dot = (p: [number, number], rad: number, bg: string) => {
       ctx.beginPath()
       ctx.arc(...p, rad * ratio, 0, tau)
       ctx.fillStyle = bg
       ctx.fill()
+    }
+    // У разрыва обе границы имеют общий километраж, но разные координаты.
+    // Для подсветки берём точки выбранного участка вместе с точными краями.
+    if (r.highlight) {
+      const section = r.highlight
+      const path = (p: typeof spot) => point(this.projectPoint(p))
+      ctx.beginPath()
+      for (const [i, p] of section.points.entries()) {
+        if (!i || p.breakBefore) ctx.moveTo(...path(p))
+        else ctx.lineTo(...path(p))
+      }
+      ctx.strokeStyle = '#182631'
+      ctx.lineWidth = weight + 5 * ratio
+      ctx.stroke()
+      ctx.strokeStyle = line
+      ctx.lineWidth = weight + 2 * ratio
+      ctx.stroke()
+      const start = path(section.points[0]),
+        end = path(section.points.at(-1)!)
+      dot(start, 7.5, '#132431')
+      dot(start, 5.5, '#fff')
+      dot(start, 3, '#132431')
+      dot(end, 10, '#132431')
+      dot(end, 8, '#fff')
+      dot(end, 5.5, line)
+      ctx.restore()
+      return
     }
     for (const v of [this.points[0], this.points.at(-1)!]) {
       const p = point(v.pos)

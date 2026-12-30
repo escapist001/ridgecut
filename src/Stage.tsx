@@ -1,3 +1,4 @@
+import type { Track } from './track.ts'
 import type { Note } from './notes.ts'
 import { useEffect, useRef, useState } from 'react'
 import { LocateFixed, Plus, Minus, RotateCcw, RotateCw, Compass, Maximize2, Minimize2 } from 'lucide-react'
@@ -6,6 +7,7 @@ import type { Relief } from './relief.ts'
 
 export type L = (ru: string, en: string) => string
 type Props = {
+  highlight?: Track
   notes: Note[]
   model: Model
   theme: Style
@@ -23,8 +25,13 @@ type Props = {
   toggleFocus: () => void
   onError: () => void
 }
-const constrain = (v: Camera) => ({ ...v, zoom: clamp(v.zoom, 0.6, 2.1), pitch: clamp(v.pitch, 0.15, 1.52) })
+const constrain = (v: Camera) => ({
+  ...v,
+  zoom: clamp(v.zoom, 0.6, 2.1),
+  pitch: clamp(v.pitch, 0.15, 1.52),
+})
 export function Stage({
+  highlight,
   notes,
   model,
   theme,
@@ -66,6 +73,8 @@ export function Stage({
   }
   useEffect(() => {
     cancel()
+    // Во втором окне уже есть готовая сцена. Не перезапускаем расчёт теней.
+    if (highlight) return
     setReady(false)
     view.load(model, theme, (failed) => {
       if (failed) onError()
@@ -104,25 +113,36 @@ export function Stage({
     }
     const ctx = c.getContext('2d')!
     ctx.clearRect(0, 0, c.width, c.height)
-    const scale = focus
-      ? Math.min(w * 0.71, h * 1.04)
-      : mobile
-        ? Math.min(w * 0.656, (h - 155) * 0.99)
-        : Math.min(w * (compact ? 0.53 : 0.509), h * 0.953)
+    const scale = highlight
+      ? Math.min(w * (w < 540 ? 0.5 : 0.525), h * (view.flat && model.field ? 0.65 : 0.89))
+      : focus
+        ? Math.min(w * 0.71, h * 1.04)
+        : mobile
+          ? Math.min(w * 0.656, (h - 155) * 0.99)
+          : Math.min(w * (compact ? 0.53 : 0.509), h * 0.953)
     view.draw(ctx, {
-      x: w * d * (mobile || focus ? 0.5 : compact ? 0.557 : 0.566),
-      y: d * (focus ? h * 0.5 : mobile ? h * 0.5 + 36 : h * 0.525),
+      highlight,
+      x: w * d * (highlight ? (w < 540 ? 0.61 : 0.534) : mobile || focus ? 0.5 : compact ? 0.557 : 0.566),
+      y:
+        d *
+        (highlight
+          ? h * (view.flat && model.field ? 0.5 : w < 540 ? 0.586 : 0.54)
+          : focus
+            ? h * 0.5
+            : mobile
+              ? h * 0.5 + 36
+              : h * 0.525),
       scale: scale * d,
       cam,
       t,
-      badge: true,
+      badge: !highlight,
       ratio: d * (mobile ? 0.88 : 1),
       en,
       line,
       notes,
       zoomY: high,
     })
-  }, [size, ready, view, cam, t, notes, model, theme, line, high, en, focus])
+  }, [size, ready, view, cam, t, notes, model, theme, line, high, en, focus, highlight])
   function release(id: number) {
     pointers.current.delete(id)
     if (
@@ -205,7 +225,11 @@ export function Stage({
           } else {
             const delta = -dx * 0.006
             momentum.current = clamp(delta * 0.62 + momentum.current * 0.38, -0.068, 0.068)
-            set({ ...prev.current, yaw: prev.current.yaw + delta, pitch: prev.current.pitch + dy * 0.004 })
+            set({
+              ...prev.current,
+              yaw: prev.current.yaw + delta,
+              pitch: prev.current.pitch + dy * 0.004,
+            })
           }
         }}
         onPointerUp={(e) => release(e.pointerId)}
@@ -250,13 +274,15 @@ export function Stage({
             <LocateFixed />
           </button>
         </div>
-        <button
-          className="focus"
-          title={focus ? l('Вернуть редактор', 'Show editor') : l('Только карта', 'Map only')}
-          onClick={toggleFocus}
-        >
-          {focus ? <Minimize2 /> : <Maximize2 />}
-        </button>
+        {!highlight && (
+          <button
+            className="focus"
+            title={focus ? l('Вернуть редактор', 'Show editor') : l('Только карта', 'Map only')}
+            onClick={toggleFocus}
+          >
+            {focus ? <Minimize2 /> : <Maximize2 />}
+          </button>
+        )}
       </div>
       {focus && (
         <div className="orbit">

@@ -1,0 +1,694 @@
+dialog.analysisPanel {
+  width: min(1290px, 96vw);
+  max-height: 96dvh;
+  background: #f9fbfc;
+  --split-pad: clamp(16px, 1.8vw, 28px);
+  overscroll-behavior: contain;
+}
+.analysisPanel .inside {
+  padding: 0;
+  gap: 0;
+}
+.analysisPanel .modal-head {
+  padding: 14px var(--split-pad);
+  border-bottom: 1px solid var(--line);
+}
+.analysisPanel .modal-head h2 {
+  font-size: 23px;
+}
+.splitArea {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(410px, 1fr);
+  height: clamp(570px, calc(92dvh - 74px), 820px);
+  font-variant-numeric: tabular-nums;
+}
+.splitPaper {
+  min-width: 0;
+  background: #14242c;
+  color: #f4f7f1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  position: relative;
+}
+.splitMap {
+  position: relative;
+  background: radial-gradient(ellipse at 60% 51%, #395767, transparent 71%);
+  overflow: hidden;
+}
+.splitMap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#a7cad534 1px, transparent 1.1px) 0 0/19px 19px;
+  mask-image: linear-gradient(130deg, transparent 6%, #000 45%, transparent);
+}
+.splitMap .camera {
+  right: 16px;
+  top: 14px;
+  bottom: auto;
+  transform: none;
+  gap: 9px;
+  display: grid;
+  color: #16232b;
+}
+.splitMap .north {
+  display: inline-flex;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.splitMap .toolGroup {
+  display: grid;
+  padding: 0;
+  width: 44px;
+}
+.splitMap .toolGroup button {
+  min-width: 42px;
+  width: 42px;
+}
+.splitMap .north,
+.splitMap .toolGroup {
+  background: #f8fafae8;
+  box-shadow: none;
+}
+.splitMap .splitLocate {
+  position: absolute;
+  left: var(--split-pad);
+  bottom: 14px;
+  border: 1px solid #49616c;
+  background: #13252be6;
+  padding: 0 12px;
+  color: #e5f1f3;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.splitLocate:hover {
+  background: #36515d;
+}
+.splitLabel {
+  position: absolute;
+  left: var(--split-pad);
+  top: 22px;
+  max-width: calc(100% - 115px);
+  pointer-events: none;
+  text-shadow: 0 2px 6px #15242c;
+}
+.splitTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(17px, 1.8vw, 24px);
+  font-weight: 730;
+  letter-spacing: -0.03em;
+}
+.splitTitle small {
+  color: #c3d6de;
+  font: 550 10px var(--mono);
+  letter-spacing: 0.07em;
+  padding: 3px 6px;
+  border: 1px solid #859ca4;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+.splitTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 26ch;
+}
+.splitReadout {
+  display: grid;
+  gap: 5px;
+  margin-top: clamp(16px, 4vh, 44px);
+}
+.splitReadout span {
+  font-size: 14px;
+  font-weight: 625;
+  color: #ebf4f5;
+}
+.splitReadout strong {
+  font-size: clamp(38px, 4.2vw, 64px);
+  font-weight: 760;
+  color: var(--grade);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+.splitReadout b {
+  font: 500 13px var(--mono);
+}
+.splitValues,
+.gradeChart,
+.splitKey {
+  margin-inline: var(--split-pad);
+}
+.splitValues {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #ffffff35;
+  padding: 17px 0 10px;
+  gap: 8px;
+}
+.splitValues small {
+  display: block;
+  color: #abc0c8;
+  font-size: 13px;
+  font-weight: 590;
+}
+.splitValues strong {
+  display: block;
+  font-size: clamp(17px, 1.65vw, 25px);
+  letter-spacing: -0.03em;
+  font-weight: 720;
+}
+.gradeRange {
+  position: relative;
+  height: clamp(78px, 11vh, 125px);
+  margin-top: 5px;
+}
+.gradeRange canvas,
+.analysisPanel .gradeRange input[type='range'] {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+}
+.analysisPanel .gradeRange input[type='range'] {
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.gradeRange:focus-within {
+  outline: 2px solid #a8d7ff;
+  outline-offset: 3px;
+}
+.gradeAxis,
+.splitKey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 11px var(--mono);
+  color: #c8d6de;
+}
+.gradeAxis {
+  padding-top: 6px;
+}
+.splitKey {
+  justify-content: flex-start;
+  gap: 14px;
+  padding-block: 16px 21px;
+}
+.splitKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.splitKey i {
+  width: 12px;
+  height: 4px;
+  background: #ff6737;
+}
+.splitKey span + span i {
+  background: #70dfd5;
+}
+.splitKey small {
+  margin-left: auto;
+  font-size: 10px;
+}
+.splitPanel {
+  padding: var(--split-pad);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.splitSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #e5ebed;
+  border-radius: 12px;
+  padding: 3px;
+}
+.splitSteps button {
+  border-radius: 9px;
+  font: 600 13px var(--mono);
+}
+.splitSteps button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 5px #1f313616;
+}
+.steepest,
+.analysisPanel .splitEmpty {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  line-height: 1.4;
+  background: #e8eef0;
+  flex: none;
+  border-radius: 12px;
+}
+.steepest {
+  justify-content: start;
+  gap: 10px;
+  border: 1px solid transparent;
+  text-align: left;
+}
+.steepest:hover {
+  background: #dce5e9;
+}
+.steepest small {
+  display: block;
+  font: 500 12px var(--mono);
+  margin-top: 3px;
+}
+.steepest b {
+  margin-left: auto;
+  font: 650 16px var(--mono);
+}
+.steepest[aria-pressed='true'] {
+  background: #ffeadf;
+  border-color: #f8b19a;
+  color: #9e310f;
+}
+.steepest[aria-pressed='true']:hover {
+  background: #ffdfcd;
+}
+.inside .steepest svg {
+  width: 25px;
+  height: 25px;
+}
+.splitColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13% 13% 21%;
+  gap: 3px;
+  text-align: right;
+  align-items: center;
+  width: 100%;
+  padding-inline: 7px;
+}
+.splitColumns > :first-child {
+  text-align: left;
+}
+.splitHeading {
+  font-size: 12px;
+  font-weight: 640;
+  color: var(--gray);
+  padding-block: 16px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.splitRows {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 80px;
+  overscroll-behavior: contain;
+  scrollbar-color: #adbac1 transparent;
+}
+.splitRow {
+  font: 520 12px var(--mono);
+  min-height: 46px;
+  border-radius: 0;
+  border-bottom: 1px solid #dfe5e7;
+  padding-block: 5px;
+  letter-spacing: -0.028em;
+}
+.splitRow span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.splitRow small {
+  font-size: 11px;
+  color: #556670;
+}
+.splitRow b {
+  font-size: 13px;
+  font-weight: 615;
+  overflow-wrap: anywhere;
+}
+.splitRow .negative {
+  color: #006259;
+}
+.splitRow .positive {
+  color: #ad3814;
+}
+.splitRow[aria-pressed='true'] {
+  background: #21363f;
+  color: #fff;
+  border-radius: 8px;
+}
+.splitRow[aria-pressed='true'] b {
+  color: var(--grade);
+}
+.splitRow[aria-pressed='true'] small {
+  color: #b4cad3;
+}
+.splitRow:focus-visible {
+  outline-offset: -3px;
+}
+.splitPages {
+  font: 500 12px var(--mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.splitFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.analysisPanel .splitFoot p,
+.analysisPanel .splitFoot small {
+  font-size: 12px;
+  line-height: 1.47;
+  display: block;
+  color: #52636c;
+}
+.splitDownloads {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0;
+}
+.splitDownloads button {
+  border: 1px solid #c9d4da;
+  white-space: nowrap;
+  font-size: 13px;
+  gap: 6px;
+}
+.splitDownloads button.primary {
+  padding: 0 10px;
+  border-color: #192226;
+}
+.splitFoot p[role='alert'] {
+  color: #a73515;
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .splitPanel {
+    padding-block: 14px;
+  }
+  .splitKey {
+    padding-block: 10px 14px;
+  }
+  .splitValues {
+    padding-block: 10px 5px;
+  }
+  .splitReadout {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 1050px) {
+  .splitMap .camera {
+    right: 9px;
+  }
+  .splitReadout span {
+    font-size: 12px;
+  }
+  .splitReadout strong {
+    font-size: 35px;
+  }
+  .splitReadout b {
+    font-size: 11px;
+  }
+}
+@media (max-width: 900px) {
+  dialog.analysisPanel {
+    width: min(100vw, 680px);
+    border: 0;
+  }
+  .analysisPanel .modal-head {
+    padding: 10px var(--split-pad);
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 3;
+  }
+  .analysisPanel .modal-head h2 {
+    font-size: 21px;
+  }
+  .splitArea {
+    display: block;
+    height: auto;
+  }
+  .splitPaper {
+    grid-template-rows: clamp(220px, 38vh, 358px) auto auto auto;
+  }
+  .splitLabel {
+    top: 14px;
+    max-width: calc(100% - 86px);
+  }
+  .splitReadout {
+    margin-top: 15px;
+  }
+  .splitMap .splitLocate {
+    bottom: 8px;
+    padding-inline: 9px;
+    font-size: 12px;
+    min-height: 42px;
+  }
+  .splitMap .camera {
+    gap: 7px;
+    top: 9px;
+  }
+  .splitMap .north svg {
+    width: 38px;
+    height: 38px;
+  }
+  .splitPanel {
+    display: block;
+    padding-bottom: calc(var(--split-pad) + env(safe-area-inset-bottom));
+  }
+  .splitFoot.mobileDownloads {
+    border: 0;
+    padding: 0 0 12px;
+  }
+  .splitPanel > .splitFoot:last-child {
+    margin-top: 8px;
+  }
+  .splitRows {
+    max-height: clamp(180px, 36vh, 340px);
+    overscroll-behavior: auto;
+  }
+  .gradeRange {
+    height: 68px;
+  }
+  .splitKey {
+    padding-block: 12px 15px;
+  }
+  .splitValues {
+    padding-block: 10px 2px;
+  }
+  .splitValues small {
+    font-size: 11px;
+  }
+  .splitHeading {
+    padding-block: 10px;
+  }
+  .steepest {
+    width: 100%;
+    margin-top: 10px;
+  }
+}
+@media (max-width: 540px) {
+  dialog.analysisPanel {
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .analysisPanel .modal-head {
+    padding-block: 6px;
+  }
+  .splitPaper {
+    grid-template-rows: clamp(210px, 30dvh, 290px) auto auto auto;
+  }
+  .splitTitle {
+    font-size: 16px;
+  }
+  .splitTitle small {
+    font-size: 9px;
+  }
+  .splitReadout {
+    margin-top: 9px;
+    gap: 3px;
+  }
+  .splitReadout strong {
+  }
+
+  .splitMap .camera {
+    right: 10px;
+  }
+  .splitMap .splitLocate {
+    bottom: 8px;
+  }
+  .splitSteps button {
+    font-size: 12px;
+  }
+  .splitRow {
+    font-size: 11px;
+  }
+  .splitRow span:first-child {
+    gap: 6px;
+  }
+  .splitRow b {
+    font-size: 12px;
+  }
+  .splitHeading {
+    font-size: 11px;
+  }
+  .gradeRange {
+    height: 59px;
+  }
+  .gradeAxis,
+  .splitKey,
+  .splitKey small {
+    font-size: 10px;
+  }
+  .splitKey {
+    padding-block: 11px 12px;
+  }
+  .splitDownloads {
+    gap: 6px;
+  }
+  .splitDownloads button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .splitValues {
+    gap: 4px;
+  }
+  .splitValues strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .splitArea {
+    --split-pad: 11px;
+  }
+  .splitKey {
+    gap: 8px;
+  }
+  .splitColumns {
+    padding-inline: 4px;
+  }
+  .splitRow {
+    font-size: 10px;
+  }
+  .splitRow b {
+    font-size: 11px;
+  }
+  .splitHeading {
+    font-size: 10px;
+  }
+  .splitValues strong {
+    font-size: 14px;
+  }
+  .splitDownloads button.primary {
+    padding: 0 4px;
+  }
+  .splitTitle small {
+    display: none;
+  }
+  .splitHeading span:first-child {
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splitReadout strong,
+  .splitMap .splitLocate {
+    transition: color 0.17s;
+  }
+}
+
+/* Границы перемотки совпадают с пикселями графика и на маленьком экране. */
+.analysisPanel .gradeRange input[type='range'] {
+  appearance: none;
+  border: 0;
+}
+.gradeRange input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+  border: 0;
+}
+.gradeRange input::-moz-range-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+  border: 0;
+}
+.splitRow span,
+.splitRow b,
+.splitValues strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.splitRow span:first-child {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.splitRow small {
+  flex-shrink: 0;
+}
+.splitReadout {
+  width: max-content;
+  max-width: 100%;
+}
+.splitReadout strong {
+  width: max-content;
+  max-width: 100%;
+  text-shadow: 0 2px 6px #101f27;
+}
+.splitLabel::before {
+  content: '';
+  position: absolute;
+  inset: -25px -36px -30px -26px;
+  background: radial-gradient(ellipse at 30% 54%, #14242c94 0%, transparent 72%);
+  z-index: -1;
+}
+.splitLabel {
+  isolation: isolate;
+}
+@media (max-width: 540px) {
+  .splitMap .toolGroup {
+    display: grid;
+  }
+  .splitMap .toolGroup button:not(:last-child) {
+    display: none;
+  }
+  .splitMap .toolGroup button:last-child {
+    border: 0;
+    border-radius: 50%;
+  }
+  .splitMap .toolGroup {
+    background: #ffffffed;
+    border-radius: 50%;
+  }
+  .splitReadout strong {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+  .splitReadout b {
+    font-size: 10px;
+  }
+  .splitMap .splitLocate {
+    min-height: 44px;
+  }
+  .splitPanel .steepest {
+    font-size: 13px;
+    gap: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .splitPanel .steepest {
+    font-size: 12px;
+  }
+  .steepest b {
+    font-size: 14px;
+  }
+  .steepest small {
+    font-size: 11px;
+  }
+  .splitKey small {
+    font-size: 9px;
+  }
+}
